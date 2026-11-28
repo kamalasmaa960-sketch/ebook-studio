@@ -1,5 +1,5 @@
 // sw.js — caches the app shell so Ebook Studio works offline after the first load.
-const CACHE = 'ebook-studio-v5';
+const CACHE = 'ebook-studio-v7';
 const SHELL = [
   './',
   'index.html',
@@ -25,6 +25,7 @@ const SHELL = [
   'Cairo.ttf',
   'icon-192.png',
   'icon-512.png',
+  'gate.js',
 ];
 
 self.addEventListener('install', (event) => {
@@ -44,6 +45,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== location.origin) return;
+  if (url.pathname.startsWith('/api/') || url.pathname.indexOf('control') >= 0 || url.pathname.endsWith('worker.js') || url.pathname.endsWith('wrangler.jsonc')) return;
   event.respondWith(
     caches.match(event.request, { ignoreSearch: event.request.mode === 'navigate' }).then((cached) => {
       if (cached) return cached;
