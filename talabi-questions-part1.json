@@ -1,0 +1,452 @@
+[
+ {
+  "type": "mcq",
+  "text": "Nurses in this hospital work twelve-hour ______ every day.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "shelves",
+    "shifts",
+    "shapes",
+    "shirts"
+   ],
+   "correct": 1
+  },
+  "explanation": "الإجابة الصحيحة: \"shifts\""
+ },
+ {
+  "type": "mcq",
+  "text": "The emergency room was ______ with activity when the accident victims arrived.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "blowing",
+    "boiling",
+    "brushing",
+    "buzzing"
+   ],
+   "correct": 3
+  },
+  "explanation": "الإجابة الصحيحة: \"buzzing\""
+ },
+ {
+  "type": "mcq",
+  "text": "Only trained nurses are allowed to ______ medication to patients.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "administer",
+    "admire",
+    "admit",
+    "advise"
+   ],
+   "correct": 0
+  },
+  "explanation": "الإجابة الصحيحة: \"administer\""
+ },
+ {
+  "type": "mcq",
+  "text": "The old man needed extra ______ after his operation.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "intention",
+    "extension",
+    "attention",
+    "invention"
+   ],
+   "correct": 2
+  },
+  "explanation": "الإجابة الصحيحة: \"attention\""
+ },
+ {
+  "type": "mcq",
+  "text": "The ______ of the car accident was rushed to hospital at once.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "victor",
+    "victim",
+    "victory",
+    "visitor"
+   ],
+   "correct": 1
+  },
+  "explanation": "الإجابة الصحيحة: \"victim\""
+ },
+ {
+  "type": "mcq",
+  "text": "There was complete ______ in the market when the fire broke out.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "order",
+    "calm",
+    "quiet",
+    "chaos"
+   ],
+   "correct": 3
+  },
+  "explanation": "الإجابة الصحيحة: \"chaos\""
+ },
+ {
+  "type": "mcq",
+  "text": "It was ______ to see the young patient crying in pain.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "heartbreaking",
+    "heartwarming",
+    "breathtaking",
+    "groundbreaking"
+   ],
+   "correct": 0
+  },
+  "explanation": "الإجابة الصحيحة: \"heartbreaking\""
+ },
+ {
+  "type": "mcq",
+  "text": "Helping patients get better is a very ______ feeling for most nurses.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "boring",
+    "tiring",
+    "rewarding",
+    "confusing"
+   ],
+   "correct": 2
+  },
+  "explanation": "الإجابة الصحيحة: \"rewarding\""
+ },
+ {
+  "type": "mcq",
+  "text": "Working in a hospital is an emotional ______ with many ups and downs.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "bicycle",
+    "rollercoaster",
+    "elevator",
+    "wheel"
+   ],
+   "correct": 1
+  },
+  "explanation": "الإجابة الصحيحة: \"rollercoaster\""
+ },
+ {
+  "type": "mcq",
+  "text": "The football match will ______ at exactly seven o'clock.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "kick off",
+    "take off",
+    "put off",
+    "call off"
+   ],
+   "correct": 0
+  },
+  "explanation": "الإجابة الصحيحة: \"kick off\""
+ },
+ {
+  "type": "mcq",
+  "text": "The loud ______ of the heart monitor woke the patient up.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "beat",
+    "beam",
+    "belt",
+    "beep"
+   ],
+   "correct": 3
+  },
+  "explanation": "الإجابة الصحيحة: \"beep\""
+ },
+ {
+  "type": "mcq",
+  "text": "The doctor gave the patient the right ______ to relieve his pain.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "meditation",
+    "mediation",
+    "medication",
+    "moderation"
+   ],
+   "correct": 2
+  },
+  "explanation": "الإجابة الصحيحة: \"medication\""
+ },
+ {
+  "type": "mcq",
+  "text": "As soon as the alarm rang, the medical team ______ into action.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "sprang",
+    "spread",
+    "sprayed",
+    "sprouted"
+   ],
+   "correct": 0
+  },
+  "explanation": "الإجابة الصحيحة: \"sprang\""
+ },
+ {
+  "type": "mcq",
+  "text": "The idiom \"Teamwork makes the dream work\" means that ______.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "teams should sleep well",
+    "working together achieves great results",
+    "dreams come true at work",
+    "work makes teams tired"
+   ],
+   "correct": 1
+  },
+  "explanation": "الإجابة الصحيحة: \"working together achieves great results\""
+ },
+ {
+  "type": "mcq",
+  "text": "After the long shift, the nurse felt completely ______.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "refreshed",
+    "energetic",
+    "excited",
+    "exhausted"
+   ],
+   "correct": 3
+  },
+  "explanation": "الإجابة الصحيحة: \"exhausted\""
+ },
+ {
+  "type": "mcq",
+  "text": "Although she was tired, Sarah felt ______ because she had helped many patients.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "empty",
+    "hopeless",
+    "fulfilled",
+    "failed"
+   ],
+   "correct": 2
+  },
+  "explanation": "الإجابة الصحيحة: \"fulfilled\""
+ },
+ {
+  "type": "mcq",
+  "text": "On her way home, Sarah ______ on the events of her day.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "reflected",
+    "rejected",
+    "collected",
+    "directed"
+   ],
+   "correct": 0
+  },
+  "explanation": "الإجابة الصحيحة: \"reflected\""
+ },
+ {
+  "type": "mcq",
+  "text": "A heart attack is a medical ______ that needs fast action.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "energy",
+    "emergency",
+    "enemy",
+    "agency"
+   ],
+   "correct": 1
+  },
+  "explanation": "الإجابة الصحيحة: \"emergency\""
+ },
+ {
+  "type": "mcq",
+  "text": "Nurses rely on their ______ for support during difficult cases.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "colleges",
+    "collections",
+    "collisions",
+    "colleagues"
+   ],
+   "correct": 3
+  },
+  "explanation": "الإجابة الصحيحة: \"colleagues\""
+ },
+ {
+  "type": "mcq",
+  "text": "The nurse checked the patients' ______ to review updates from the night shift.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "chats",
+    "charms",
+    "charts",
+    "chains"
+   ],
+   "correct": 2
+  },
+  "explanation": "الإجابة الصحيحة: \"charts\""
+ },
+ {
+  "type": "mcq",
+  "text": "Many doctors ______ long hours to care for patients over the years.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "have worked",
+    "has worked",
+    "are working",
+    "will work"
+   ],
+   "correct": 0
+  },
+  "explanation": "الإجابة الصحيحة: \"have worked\""
+ },
+ {
+  "type": "mcq",
+  "text": "Some nurses ______ the same patients for weeks.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "support",
+    "supported",
+    "have been supporting",
+    "will support"
+   ],
+   "correct": 2
+  },
+  "explanation": "الإجابة الصحيحة: \"have been supporting\""
+ },
+ {
+  "type": "mcq",
+  "text": "The hospital ______ a new emergency system recently.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "is introducing",
+    "has introduced",
+    "introduces",
+    "will introduce"
+   ],
+   "correct": 1
+  },
+  "explanation": "الإجابة الصحيحة: \"has introduced\""
+ },
+ {
+  "type": "mcq",
+  "text": "Better care and faster treatment ______ by hospitals this year.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "have received",
+    "are receiving",
+    "receive",
+    "have been received"
+   ],
+   "correct": 3
+  },
+  "explanation": "الإجابة الصحيحة: \"have been received\""
+ },
+ {
+  "type": "mcq",
+  "text": "My hands are dirty because I ______ in the garden all morning.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "have been working",
+    "work",
+    "am worked",
+    "will work"
+   ],
+   "correct": 0
+  },
+  "explanation": "الإجابة الصحيحة: \"have been working\""
+ },
+ {
+  "type": "mcq",
+  "text": "She has ______ him for ten years, so they are good friends.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "know",
+    "knew",
+    "known",
+    "knowing"
+   ],
+   "correct": 2
+  },
+  "explanation": "الإجابة الصحيحة: \"known\""
+ },
+ {
+  "type": "mcq",
+  "text": "How many times ______ that film?",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "you have seen",
+    "have you seen",
+    "you are seeing",
+    "did you seen"
+   ],
+   "correct": 1
+  },
+  "explanation": "الإجابة الصحيحة: \"have you seen\""
+ },
+ {
+  "type": "mcq",
+  "text": "A new children's hospital ______ recently.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "has built",
+    "is building",
+    "builds",
+    "has been built"
+   ],
+   "correct": 3
+  },
+  "explanation": "الإجابة الصحيحة: \"has been built\""
+ },
+ {
+  "type": "mcq",
+  "text": "My bicycle ______! Someone took it an hour ago.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "has been stolen",
+    "has stolen",
+    "is stealing",
+    "steals"
+   ],
+   "correct": 0
+  },
+  "explanation": "الإجابة الصحيحة: \"has been stolen\""
+ },
+ {
+  "type": "mcq",
+  "text": "The students ______ their essays yet.",
+  "marks": 1,
+  "meta": {
+   "options": [
+    "didn't wrote",
+    "don't write",
+    "haven't written",
+    "haven't been written"
+   ],
+   "correct": 2
+  },
+  "explanation": "الإجابة الصحيحة: \"haven't written\""
+ }
+]
