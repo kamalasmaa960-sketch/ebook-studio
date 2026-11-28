@@ -320,7 +320,7 @@ function renderAll() {
 // ---------- Actions ----------
 
 function openProject(id) {
-  location.href = 'editor.html?project=' + encodeURIComponent(id);
+  location.href = 'editor?project=' + encodeURIComponent(id);
 }
 
 async function renameProject(project) {
