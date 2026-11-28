@@ -95,7 +95,7 @@ function signOutLocal() {
 async function logout() {
   try { await api('/api/logout', {}); } catch (e) { /* offline */ }
   signOutLocal();
-  location.href = 'index.html';
+  location.href = './';
 }
 window.__gate = { logout };
 
