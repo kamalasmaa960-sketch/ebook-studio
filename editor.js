@@ -7,9 +7,10 @@ import {
 import { t, toggleLang, getLang, applyLang } from './i18n.js';
 import { pickPdfPages } from './pdf-import.js';
 import { renderPageImage, parseRanges } from './pdfutil.js';
-import { renderEquationPng, equationDialog, tableDialog, chartDialog, makeExtraShape } from './insert-tools.js';
+import { renderEquationPng, equationDialog, tableDialog, tableDataDialog, chartDialog, makeExtraShape } from './insert-tools.js';
 
 const $ = (sel) => document.querySelector(sel);
+const PERSIST_PROPS = ['name', 'locked', '_adj', '_origSrc', '_latex', '_table', '_chart'];
 const MM = 96 / 25.4;
 
 const projectId = new URLSearchParams(location.search).get('project');
@@ -138,7 +139,7 @@ function baseName(obj) {
 
 function pushHistory() {
   if (loadingState || !currentPage) return;
-  const json = JSON.stringify(canvas.toJSON(['name', 'locked', '_adj', '_origSrc', '_latex']));
+  const json = JSON.stringify(canvas.toJSON(PERSIST_PROPS));
   if (history[historyIndex] === json) return;
   history = history.slice(0, historyIndex + 1);
   history.push(json);
@@ -200,7 +201,7 @@ async function saveNow() {
   saving = true;
   setSaveState('saving');
   try {
-    const json = JSON.stringify(canvas.toJSON(['name', 'locked', '_adj', '_origSrc', '_latex']));
+    const json = JSON.stringify(canvas.toJSON(PERSIST_PROPS));
     const thumb = canvas.toDataURL({ format: 'jpeg', quality: 0.45, multiplier: 0.12 / zoom });
     currentPage.json = json;
     currentPage.thumb = thumb;
@@ -426,41 +427,73 @@ async function insertEquation(latex, target) {
   }
 }
 
-function insertTable(rows, cols) {
-  const { cx, cy, w } = centerPos();
-  const tableW = w * 0.8;
+function placeGroup(group, target) {
+  const { cx, cy } = centerPos();
+  if (target) {
+    group.set({ left: target.left, top: target.top, angle: target.angle || 0 });
+    group.setCoords();
+    const idx = canvas.getObjects().indexOf(target);
+    canvas.remove(target);
+    canvas.add(group);
+    if (idx >= 0) group.moveTo(idx);
+  } else {
+    group.set({ left: cx - group.width / 2, top: cy - group.height / 2 });
+    group.setCoords();
+    canvas.add(group);
+  }
+  setTool('select');
+  canvas.setActiveObject(group);
+  canvas.requestRenderAll();
+  pushHistory();
+  scheduleSave();
+}
+
+function buildTable(data) {
+  const rows = data.length;
+  const cols = data[0].length;
+  const { w } = centerPos();
+  const tableW = Math.min(w * 0.8, cols * 150);
   const cellW = tableW / cols;
-  const cellH = Math.max(44, cellW * 0.45);
-  const startX = cx - tableW / 2;
-  const startY = cy - (rows * cellH) / 2;
+  const cellH = Math.max(44, Math.min(cellW * 0.45, 60));
   const made = [];
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      const cell = new fabric.Rect({
-        left: startX + c * cellW, top: startY + r * cellH, width: cellW, height: cellH,
+      made.push(new fabric.Rect({
+        left: (cols - 1 - c) * cellW, top: r * cellH, width: cellW, height: cellH,
         fill: r === 0 ? '#efe7fb' : '#ffffff', stroke: '#b79ae0', strokeWidth: 1,
-      });
-      const txt = new fabric.Textbox('', {
-        left: startX + c * cellW + 6, top: startY + r * cellH + cellH / 2 - 11,
+      }));
+      made.push(new fabric.Textbox(String(data[r][c] || ''), {
+        left: (cols - 1 - c) * cellW + 6, top: r * cellH + cellH / 2 - 12,
         width: cellW - 12, fontSize: 20, fontFamily: DEFAULT_FONT, fill: '#241a38', textAlign: 'center',
-      });
-      canvas.add(cell);
-      canvas.add(txt);
-      made.push(cell, txt);
+        fontWeight: r === 0 ? '700' : '400',
+      }));
     }
   }
-  canvas.discardActiveObject();
-  const sel = new fabric.ActiveSelection(made, { canvas });
-  canvas.setActiveObject(sel);
-  setTool('select');
-  canvas.discardActiveObject();
-  canvas.requestRenderAll();
+  const group = new fabric.Group(made, { subTargetCheck: false });
+  group._table = data.map((row) => row.slice());
+  return group;
+}
+
+function insertTable(rows, cols, target) {
+  const data = Array.from({ length: rows }, () => new Array(cols).fill(''));
+  placeGroup(buildTable(data), target);
+}
+
+function editTable(obj) {
+  tableDataDialog(obj._table, (data) => {
+    const g = buildTable(data);
+    // keep the user's chosen width and cell height
+    g.set({ scaleX: obj.getScaledWidth() / g.width, scaleY: obj.scaleY || 1 });
+    placeGroup(g, obj);
+  });
 }
 
 const CHART_COLORS = ['#7c5cbf', '#b79ae0', '#5f3fa3', '#d43d5a', '#2f9d74', '#e0a23f', '#4f8fd4', '#8a6bd6'];
 
-function insertChart(type, labels, values) {
-  const { cx, cy, w } = centerPos();
+function buildChart(type, labels, values) {
+  const { w } = centerPos();
+  const cx = 0;
+  const cy = 0;
   const chartW = w * 0.72;
   const chartH = chartW * 0.62;
   const x0 = cx - chartW / 2;
@@ -507,8 +540,19 @@ function insertChart(type, labels, values) {
       angle += sweep;
     });
   }
-  made.forEach((o) => canvas.add(o));
-  canvas.requestRenderAll();
+  const group = new fabric.Group(made, { subTargetCheck: false });
+  group._chart = { type, labels: labels.slice(), values: values.slice() };
+  return group;
+}
+
+function insertChart(type, labels, values, target) {
+  const g = buildChart(type, labels, values);
+  if (target) g.set({ scaleX: target.scaleX || 1, scaleY: target.scaleY || 1 });
+  placeGroup(g, target);
+}
+
+function editChart(obj) {
+  chartDialog((type, labels, values) => insertChart(type, labels, values, obj), (msg) => toast(msg, true), obj._chart);
 }
 
 $('#pop-insert').querySelectorAll('button').forEach((btn) => {
@@ -666,34 +710,74 @@ function cancelCrop() { endCrop(); }
 function confirmCrop() {
   if (!cropState) return;
   const { obj, box } = cropState;
-  const br = box.getBoundingRect(true, true);
-  const or = obj.getBoundingRect(true, true);
-  const ix = Math.max(br.left, or.left);
-  const iy = Math.max(br.top, or.top);
-  const iw = Math.min(br.left + br.width, or.left + or.width) - ix;
-  const ih = Math.min(br.top + br.height, or.top + or.height) - iy;
-  if (iw < 4 || ih < 4) { endCrop(); return; }
-  const sx = Math.abs(obj.scaleX) || 1;
-  const sy = Math.abs(obj.scaleY) || 1;
-  const nx = (ix - or.left) / sx;
-  const ny = (iy - or.top) / sy;
-  const nw = iw / sx;
-  const nh = ih / sy;
-  const off = document.createElement('canvas');
-  off.width = Math.max(1, Math.round(nw));
-  off.height = Math.max(1, Math.round(nh));
-  const el = obj._originalElement || obj._element;
-  off.getContext('2d').drawImage(el, nx, ny, nw, nh, 0, 0, off.width, off.height);
-  const newSrc = off.toDataURL('image/png');
-  fabric.Image.fromURL(newSrc, (img) => {
-    obj.setElement(img._element || img.getElement());
-    obj.set({ left: ix, top: iy, scaleX: obj.scaleX < 0 ? -sx : sx, scaleY: obj.scaleY < 0 ? -sy : sy, clipPath: null });
-    obj.setCoords();
-    endCrop();
-    pushHistory();
-    scheduleSave();
-  }, { crossOrigin: 'anonymous' });
+  try {
+    const br = box.getBoundingRect(true, true);
+    const or = obj.getBoundingRect(true, true);
+    const ix = Math.max(br.left, or.left);
+    const iy = Math.max(br.top, or.top);
+    const iw = Math.min(br.left + br.width, or.left + or.width) - ix;
+    const ih = Math.min(br.top + br.height, or.top + or.height) - iy;
+    if (iw < 4 || ih < 4) { toast(t('cropOutside'), true); return; }
+    const sx = Math.abs(obj.scaleX) || 1;
+    const sy = Math.abs(obj.scaleY) || 1;
+    // position inside the image in its own pixels (mirror when the image is flipped)
+    let nx = (ix - or.left) / sx;
+    let ny = (iy - or.top) / sy;
+    const nw = iw / sx;
+    const nh = ih / sy;
+    const mirX = Boolean(obj.flipX) !== (obj.scaleX < 0);
+    const mirY = Boolean(obj.flipY) !== (obj.scaleY < 0);
+    if (mirX) nx = obj.width - nx - nw;
+    if (mirY) ny = obj.height - ny - nh;
+    const el = obj._originalElement || obj._element;
+    const off = document.createElement('canvas');
+    off.width = Math.max(1, Math.round(nw));
+    off.height = Math.max(1, Math.round(nh));
+    const ctx = off.getContext('2d');
+    ctx.drawImage(el, nx, ny, nw, nh, 0, 0, off.width, off.height);
+    const newSrc = off.toDataURL('image/png');
+    fabric.Image.fromURL(newSrc, (img) => {
+      obj.setElement(img.getElement());
+      obj.set({ left: ix, top: iy, width: off.width, height: off.height, cropX: 0, cropY: 0, scaleX: sx, scaleY: sy, flipX: mirX, flipY: mirY, clipPath: null });
+      obj.dirty = true;
+      obj.setCoords();
+      endCrop();
+      pushHistory();
+      scheduleSave();
+      toast(t('cropDone'));
+    });
+  } catch (error) {
+    console.error(error);
+    toast(t('cropFailed'), true);
+  }
 }
+
+function syncCropBar() {
+  const bar = $('#crop-bar');
+  if (!bar) return;
+  const active = Boolean(cropState || freeCropTarget);
+  bar.hidden = !active;
+  if (!active) return;
+  $('#crop-bar-hint').textContent = cropState ? t('cropHint') : t('cropFreeHint');
+  const ok = $('#crop-ok');
+  ok.textContent = t('confirmCrop');
+  ok.hidden = !cropState;
+  $('#crop-cancel').textContent = t('cancelCrop');
+  $('#editor-panel').classList.remove('open');
+}
+
+$('#crop-ok').addEventListener('click', confirmCrop);
+$('#crop-cancel').addEventListener('click', () => {
+  if (cropState) cancelCrop();
+  else if (freeCropTarget) {
+    const obj = freeCropTarget;
+    freeCropTarget = null;
+    canvas.isDrawingMode = false;
+    obj.set({ selectable: true, evented: true });
+    canvas.setActiveObject(obj);
+    syncProps();
+  }
+});
 
 // free crop: draw a closed shape over the image, it becomes the mask
 let freeCropTarget = null;
@@ -812,7 +896,7 @@ let clipboard = null;
 function cloneObj(obj) {
   return new Promise((resolve, reject) => {
     try {
-      obj.clone((cloned) => resolve(cloned), ['name', 'locked']);
+      obj.clone((cloned) => resolve(cloned), PERSIST_PROPS);
     } catch (error) { reject(error); }
   });
 }
@@ -948,6 +1032,7 @@ function setProp(props, redraw) {
 }
 
 function syncProps() {
+  syncCropBar();
   const panel = $('#panel-props');
   panel.innerHTML = '';
   const obj = canvas && canvas.getActiveObject();
@@ -969,6 +1054,16 @@ function syncProps() {
     hint.textContent = t('cropFreeHint');
     panel.appendChild(hint);
     return;
+  }
+  if (obj && (obj._table || obj._chart)) {
+    const wrap = document.createElement('div');
+    wrap.className = 'prop-btns';
+    wrap.appendChild(miniBtn(obj._table ? 'تعديل الجدول' : 'تعديل البيانات', () => (obj._table ? editTable(obj) : editChart(obj))));
+    panel.appendChild(propRow(obj._table ? 'جدول' : 'رسم بياني', wrap));
+    const hint = document.createElement('div');
+    hint.className = 'prop-empty';
+    hint.textContent = 'اسحبي الشكل من أي مكان لتحريكه، والدوائر على الحواف للتكبير والتصغير.';
+    panel.appendChild(hint);
   }
   if (tool === 'draw') {
     panel.appendChild(propRow(t('brushColor'), colorInput(drawState.color, (v) => { drawState.color = v; canvas.freeDrawingBrush.color = v; })));
@@ -1368,6 +1463,13 @@ function bindCanvasEvents() {
   canvas.on('mouse:up', () => {
     if (erasing) { erasing = false; pushHistory(); }
   });
+  canvas.on('mouse:dblclick', (opt) => {
+    const o = opt.target;
+    if (!o || cropState || freeCropTarget) return;
+    if (o._table) editTable(o);
+    else if (o._chart) editChart(o);
+    else if (o._latex) equationDialog((latex) => insertEquation(latex, o), o._latex);
+  });
   canvas.on('path:created', (opt) => {
     if (freeCropTarget && opt.path) finishFreeCrop(opt.path);
   });
@@ -1418,6 +1520,12 @@ async function init() {
   } catch (e) { /* font fallback still works */ }
 
   const { w, h } = pagePx();
+  // big round handles that sit outside the object, easy to grab with a finger
+  fabric.Object.prototype.set({
+    cornerSize: 22, touchCornerSize: 48, cornerStyle: 'circle', transparentCorners: false,
+    cornerColor: '#7c5cbf', cornerStrokeColor: '#ffffff', borderColor: '#7c5cbf',
+    borderScaleFactor: 2, padding: 8,
+  });
   canvas = new fabric.Canvas('canvas', {
     width: w,
     height: h,
@@ -1443,3 +1551,74 @@ async function init() {
 }
 
 init();
+
+
+// ---------- ready-made covers (managed from the control panel) ----------
+
+function coverFetch(path) {
+  return fetch(path, { headers: { authorization: 'Bearer ' + (localStorage.getItem('es_token') || '') }, cache: 'no-store' });
+}
+
+$('#btn-covers').addEventListener('click', async () => {
+  const back = document.createElement('div');
+  back.style.cssText = 'position:fixed;inset:0;z-index:5000;background:rgba(20,10,40,.55);display:flex;align-items:center;justify-content:center;padding:12px;direction:rtl';
+  const box = document.createElement('div');
+  box.style.cssText = 'background:#fff;color:#2a2340;border-radius:16px;max-width:560px;width:100%;max-height:85vh;overflow:auto;padding:16px;font-family:Cairo,system-ui,sans-serif';
+  box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">اختاري غلاف</b><button id="cov-close" class="btn btn-ghost">إغلاق</button></div><p id="cov-msg" style="font-size:13px;color:#6c6486">جاري التحميل...</p><div id="cov-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px"></div>';
+  back.appendChild(box);
+  document.body.appendChild(back);
+  const close = () => back.remove();
+  box.querySelector('#cov-close').onclick = close;
+  back.addEventListener('click', (e) => { if (e.target === back) close(); });
+  const msg = box.querySelector('#cov-msg');
+  const grid = box.querySelector('#cov-grid');
+  try {
+    const res = await coverFetch('/api/covers');
+    const data = await res.json();
+    if (!data.ok) { msg.textContent = data.error || 'مقدرتش أحمّل الأغلفة'; return; }
+    if (!data.covers.length) { msg.textContent = 'مفيش أغلفة متاحة لسه.'; return; }
+    msg.textContent = 'دوسي على غلاف عشان يتضاف كصفحة جديدة في أول الكتاب. تقدري تضيفي أكتر من غلاف.';
+    data.covers.forEach((cv) => {
+      const cell = document.createElement('button');
+      cell.style.cssText = 'border:1px solid #cfc6e6;border-radius:10px;background:#faf8ff;padding:6px;cursor:pointer;font:inherit;color:inherit';
+      cell.innerHTML = '<div style="height:130px;background:#eee;border-radius:6px;overflow:hidden"><img alt="" style="width:100%;height:100%;object-fit:cover"></div><div style="font-size:12px;margin-top:4px"></div>';
+      cell.lastChild.textContent = cv.title || '';
+      grid.appendChild(cell);
+      let blobUrl = null;
+      coverFetch('/api/cover-image/' + cv.id).then((r) => (r.ok ? r.blob() : null)).then((b) => {
+        if (!b) return;
+        blobUrl = URL.createObjectURL(b);
+        cell.querySelector('img').src = blobUrl;
+        cell._blob = b;
+      }).catch(() => {});
+      cell.onclick = async () => {
+        if (!cell._blob) { toast('الصورة لسه بتحمل أو مش متاحة', true); return; }
+        const dataUrl = await new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(r.result);
+          r.onerror = () => reject(r.error);
+          r.readAsDataURL(cell._blob);
+        });
+        close();
+        await saveNow();
+        const page = await addPage(projectId, -1);
+        await updateProject(projectId, {});
+        pages = await getPages(projectId);
+        await loadPage(page);
+        fabric.Image.fromURL(dataUrl, (img) => {
+          const { w, h } = pagePx();
+          const scale = Math.max(w / img.width, h / img.height);
+          img.set({ left: (w - img.width * scale) / 2, top: (h - img.height * scale) / 2, scaleX: scale, scaleY: scale });
+          img._origSrc = dataUrl;
+          canvas.add(img);
+          canvas.sendToBack(img);
+          canvas.renderAll();
+          saveNow().then(() => { refreshProjectSize(projectId); renderPagesBar(); });
+          toast('تمت إضافة الغلاف');
+        });
+      };
+    });
+  } catch (e) {
+    msg.textContent = 'مفيش اتصال. الأغلفة محتاجة إنترنت.';
+  }
+});
