@@ -60,7 +60,7 @@ async function importAsBook() {
       heightMm,
     });
     await importPagesIntoProject(project, picked);
-    location.href = 'editor.html?project=' + encodeURIComponent(project.id);
+    location.href = 'editor?project=' + encodeURIComponent(project.id);
   } catch (error) {
     toast(t('importFailed'), true);
   }
