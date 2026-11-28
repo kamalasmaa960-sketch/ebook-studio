@@ -672,3 +672,31 @@ button:disabled { opacity: 0.45; cursor: default; }
 .eq-preview { min-height: 56px; padding: 12px; border: 1.5px dashed var(--hairline); border-radius: var(--radius-sm); margin-top: 10px; overflow-x: auto; background: var(--surface); color: var(--ink); }
 .eq-preview-label { display: block; font-size: 12px; color: var(--ink-2); margin-top: 10px; }
 .backup-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+
+/* ---------- equation editor / handles / crop bar (v6) ---------- */
+.dialog-wide { max-width: 640px; max-height: 92vh; overflow-y: auto; }
+.eq-ctl { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.eq-key { min-width: 46px; min-height: 46px; padding: 6px 8px; border: 1.5px solid var(--hairline); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 18px; font-family: inherit; cursor: pointer; touch-action: manipulation; }
+.eq-key:active, .eq-key.active { background: var(--lavender); border-color: var(--purple); }
+.eq-ctl-key { font-size: 15px; }
+.eq-wide { flex: 1; }
+.eq-tabs { display: flex; gap: 6px; margin-top: 10px; }
+.eq-tab { flex: 1; min-height: 44px; border: 0; border-radius: 10px; background: var(--lavender); color: var(--ink); font-size: 15px; font-family: inherit; cursor: pointer; }
+.eq-tab.active { background: var(--purple); color: #fff; }
+.eq-pad { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; margin-top: 8px; max-height: 34vh; overflow-y: auto; padding: 2px; direction: ltr; }
+.eq-struct { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 58px; direction: rtl; }
+.eq-glyph { font-size: 19px; line-height: 1.1; direction: ltr; }
+.eq-cap { font-size: 10.5px; color: var(--ink-2); line-height: 1.1; text-align: center; }
+.tbl-edit-wrap { overflow-x: auto; margin-top: 10px; }
+.tbl-edit { display: grid; gap: 4px; }
+.tbl-cell { padding: 10px 8px; border: 1.5px solid var(--hairline); border-radius: 8px; font-size: 15px; font-family: inherit; background: var(--surface); color: var(--ink); min-width: 0; }
+.tbl-head { background: var(--lavender); font-weight: 700; }
+.crop-bar { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); display: flex; gap: 10px; padding: 10px 12px; background: var(--surface); border: 1.5px solid var(--purple); border-radius: 16px; box-shadow: var(--shadow-lg); z-index: 90; }
+.crop-bar .btn { min-height: 46px; padding: 0 18px; font-size: 16px; }
+.crop-bar-hint { align-self: center; font-size: 13px; color: var(--ink-2); max-width: 200px; }
+.crop-bar .btn { white-space: nowrap; }
+
+.site-footer{text-align:center;padding:18px 12px 70px;color:var(--ink-2,#6c6486);font-size:13px;line-height:1.9}
+.site-footer a{color:inherit;font-weight:700}
+.contact-box{margin-bottom:8px;font-weight:700}
+.contact-box span{display:inline-block;margin:0 8px}
