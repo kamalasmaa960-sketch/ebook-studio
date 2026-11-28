@@ -1479,7 +1479,7 @@ function bindCanvasEvents() {
 
 $('#btn-back').addEventListener('click', async () => {
   await saveNow();
-  location.href = 'index.html';
+  location.href = './';
 });
 $('#project-title').addEventListener('click', async () => {
   const name = await promptDialog(t('renameProject'), project.name);
@@ -1508,9 +1508,9 @@ window.addEventListener('beforeunload', () => {
 // ---------- init ----------
 
 async function init() {
-  if (!projectId) { location.href = 'index.html'; return; }
+  if (!projectId) { location.href = './'; return; }
   project = await getProject(projectId);
-  if (!project) { location.href = 'index.html'; return; }
+  if (!project) { location.href = './'; return; }
   document.title = project.name + ' — Ebook Studio';
   $('#project-title').textContent = project.name;
 
