@@ -1,9 +1,8 @@
 // sw.js — caches the app shell so Ebook Studio works offline after the first load.
-const CACHE = 'ebook-studio-v7';
+const CACHE = 'ebook-studio-v8';
 const SHELL = [
   './',
-  'index.html',
-  'editor.html',
+  'editor',
   'manifest.webmanifest',
   'app.css',
   'i18n.js',
@@ -28,9 +27,19 @@ const SHELL = [
   'gate.js',
 ];
 
+async function clean(response) {
+  if (!response || !response.redirected) return response;
+  const body = await response.blob();
+  return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE).then((cache) => Promise.all(SHELL.map((path) =>
+      fetch(path, { cache: 'reload' }).then(clean).then((response) => {
+        if (response && response.ok) return cache.put(new Request(path, { credentials: 'same-origin' }), response);
+      }).catch(() => {})
+    ))).then(() => self.skipWaiting())
   );
 });
 
@@ -46,19 +55,24 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== location.origin) return;
   if (url.pathname.startsWith('/api/') || url.pathname.indexOf('control') >= 0 || url.pathname.endsWith('worker.js') || url.pathname.endsWith('wrangler.jsonc')) return;
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request).then(clean).catch(() =>
+        caches.match(event.request, { ignoreSearch: true }).then((cached) => clean(cached) || caches.match('./').then(clean))
+      )
+    );
+    return;
+  }
   event.respondWith(
-    caches.match(event.request, { ignoreSearch: event.request.mode === 'navigate' }).then((cached) => {
-      if (cached) return cached;
+    caches.match(event.request).then((cached) => {
+      if (cached) return clean(cached);
       return fetch(event.request).then((response) => {
-        if (response.ok) {
+        if (response.ok && !response.redirected) {
           const copy = response.clone();
           caches.open(CACHE).then((cache) => cache.put(event.request, copy));
         }
         return response;
-      }).catch(() => {
-        if (event.request.mode === 'navigate') return caches.match('index.html');
-        return Response.error();
-      });
+      }).catch(() => Response.error());
     })
   );
 });
