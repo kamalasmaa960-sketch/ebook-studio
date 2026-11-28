@@ -90,13 +90,58 @@ function dialogShell(titleText) {
   return { backdrop, dialog, close: () => backdrop.remove() };
 }
 
+// ---------- visual equation editor (tap buttons, no keyboard needed) ----------
+
+export const EQ_TABS = [
+  { id: 'main', label: 'أساسي', keys: [
+    ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'], ['7', '7'], ['8', '8'], ['9', '9'], ['0', '0'], ['.', '.'], [',', ','],
+    ['+', '+'], ['−', '-'], ['×', '\\times '], ['÷', '\\div '], ['=', '='], ['≠', '\\neq '], ['<', '<'], ['>', '>'], ['≤', '\\leq '], ['≥', '\\geq '], ['±', '\\pm '], ['≈', '\\approx '],
+    ['(', '('], [')', ')'], ['[', '['], [']', ']'], ['{', '\\{ '], ['}', '\\} '], ['|', '|'], ['%', '\\%'],
+    ['x', 'x'], ['y', 'y'], ['z', 'z'], ['a', 'a'], ['b', 'b'], ['c', 'c'], ['n', 'n'], ['m', 'm'], ['k', 'k'], ['t', 't'], ['e', 'e'], ['π', '\\pi '],
+  ] },
+  { id: 'struct', label: 'تراكيب', keys: [
+    ['كسر', '\\frac{}{}', 'a/b'], ['جذر تربيعي', '\\sqrt{}', '√'], ['جذر تكعيبي', '\\sqrt[3]{}', '∛'], ['جذر نوني', '\\sqrt[]{}', 'ⁿ√'],
+    ['أس', '^{}', 'xⁿ'], ['تربيع', '^{2}', 'x²'], ['تكعيب', '^{3}', 'x³'], ['أس سالب', '^{-1}', 'x⁻¹'], ['سفلي', '_{}', 'xₙ'],
+    ['قيمة مطلقة', '\\left|{}\\right|', '|x|'], ['أقواس كبيرة', '\\left({}\\right)', '( )'], ['أقواس مربعة', '\\left[{}\\right]', '[ ]'], ['أقواس معقوصة', '\\left\\{{}\\right\\}', '{ }'],
+    ['لوغاريتم', '\\log_{}{}', 'logₐ'], ['لوغاريتم عشري', '\\log ', 'log'], ['لوغاريتم طبيعي', '\\ln ', 'ln'], ['e أس', 'e^{}', 'eˣ'],
+    ['مجموع', '\\sum_{}^{}', 'Σ'], ['ضرب متسلسل', '\\prod_{}^{}', 'Π'], ['تكامل', '\\int_{}^{}', '∫'], ['تكامل مزدوج', '\\iint ', '∬'], ['نهاية', '\\lim_{x \\to {}}', 'lim'],
+    ['مشتقة', '\\frac{d}{dx}', 'd/dx'], ['مشتقة جزئية', '\\frac{\\partial }{\\partial x}', '∂/∂x'], ['مضروب', '!', 'n!'], ['توافيق', '\\binom{}{}', 'ⁿCᵣ'],
+    ['متجه', '\\vec{}', 'v⃗'], ['شريط', '\\overline{}', 'x̄'], ['قبعة', '\\hat{}', 'x̂'], ['نقطة', '\\dot{}', 'ẋ'], ['خط تحت', '\\underline{}', 'x̲'],
+    ['كسر كبير', '\\dfrac{}{}', 'a/b+'], ['نظام معادلات', '\\begin{cases} {} \\\\ {} \\end{cases}', '{ ⎨'], ['مصفوفة 2×2', '\\begin{pmatrix} {} & {} \\\\ {} & {} \\end{pmatrix}', '▦ 2×2'], ['مصفوفة 3×3', '\\begin{pmatrix} {} & {} & {} \\\\ {} & {} & {} \\\\ {} & {} & {} \\end{pmatrix}', '▦ 3×3'], ['محدد', '\\begin{vmatrix} {} & {} \\\\ {} & {} \\end{vmatrix}', '|▦|'],
+    ['سهم فوق', '\\xrightarrow{}', '→+'], ['نص', '\\text{}', 'abc'], ['فراغ', '\\; ', '␣'], ['سطر جديد', '\\\\ ', '↵'],
+  ] },
+  { id: 'func', label: 'دوال', keys: [
+    ['sin', '\\sin '], ['cos', '\\cos '], ['tan', '\\tan '], ['cot', '\\cot '], ['sec', '\\sec '], ['csc', '\\csc '],
+    ['sin⁻¹', '\\sin^{-1} '], ['cos⁻¹', '\\cos^{-1} '], ['tan⁻¹', '\\tan^{-1} '], ['sinh', '\\sinh '], ['cosh', '\\cosh '], ['tanh', '\\tanh '],
+    ['exp', '\\exp '], ['max', '\\max '], ['min', '\\min '], ['lim', '\\lim '], ['det', '\\det '], ['mod', '\\bmod '], ['gcd', '\\gcd '], ['f(x)', 'f(x)'], ['g(x)', 'g(x)'], ['Δx', '\\Delta x'], ['dx', '\\,dx'], ['dy', '\\,dy'],
+  ] },
+  { id: 'sym', label: 'رموز', keys: [
+    ['α', '\\alpha '], ['β', '\\beta '], ['γ', '\\gamma '], ['δ', '\\delta '], ['ε', '\\varepsilon '], ['ζ', '\\zeta '], ['η', '\\eta '], ['θ', '\\theta '], ['λ', '\\lambda '], ['μ', '\\mu '], ['ν', '\\nu '], ['ξ', '\\xi '],
+    ['ρ', '\\rho '], ['σ', '\\sigma '], ['τ', '\\tau '], ['φ', '\\varphi '], ['χ', '\\chi '], ['ψ', '\\psi '], ['ω', '\\omega '], ['κ', '\\kappa '],
+    ['Γ', '\\Gamma '], ['Δ', '\\Delta '], ['Θ', '\\Theta '], ['Λ', '\\Lambda '], ['Σ', '\\Sigma '], ['Φ', '\\Phi '], ['Ψ', '\\Psi '], ['Ω', '\\Omega '],
+    ['∞', '\\infty '], ['∂', '\\partial '], ['∇', '\\nabla '], ['°', '^{\\circ}'], ['′', "'"], ['∠', '\\angle '], ['⊥', '\\perp '], ['∥', '\\parallel '], ['△', '\\triangle '], ['≅', '\\cong '], ['∼', '\\sim '], ['∝', '\\propto '], ['≡', '\\equiv '],
+    ['∈', '\\in '], ['∉', '\\notin '], ['⊂', '\\subset '], ['⊆', '\\subseteq '], ['∪', '\\cup '], ['∩', '\\cap '], ['∅', '\\emptyset '], ['∀', '\\forall '], ['∃', '\\exists '], ['¬', '\\neg '], ['∧', '\\wedge '], ['∨', '\\vee '],
+    ['→', '\\to '], ['←', '\\leftarrow '], ['⇒', '\\Rightarrow '], ['⇔', '\\Leftrightarrow '], ['↔', '\\leftrightarrow '], ['↑', '\\uparrow '], ['↓', '\\downarrow '],
+    ['ℝ', '\\mathbb{R}'], ['ℕ', '\\mathbb{N}'], ['ℤ', '\\mathbb{Z}'], ['ℚ', '\\mathbb{Q}'], ['ℂ', '\\mathbb{C}'], ['∴', '\\therefore '], ['∵', '\\because '], ['⋅', '\\cdot '], ['…', '\\ldots '], ['⋮', '\\vdots '], ['⋱', '\\ddots '],
+  ] },
+];
+
+function eqPreviewSource(latex) {
+  // empty slots show as a faint square in the preview only
+  return (latex || ' ').replace(/\{\}/g, '{\\color{#b79ae0}\\square}').replace(/\[\]/g, '[\\color{#b79ae0}\\square]');
+}
+
 export function equationDialog(onInsert, initial) {
   const { dialog, close } = dialogShell(t('equationTitle'));
+  dialog.classList.add('dialog-wide');
   const ta = document.createElement('textarea');
   ta.className = 'eq-input';
   ta.dir = 'ltr';
-  ta.rows = 3;
-  ta.placeholder = 'x = \\\\frac{-b \\\\pm \\\\sqrt{b^2-4ac}}{2a}';
+  ta.rows = 2;
+  ta.setAttribute('inputmode', 'none');
+  ta.setAttribute('autocomplete', 'off');
+  ta.setAttribute('autocorrect', 'off');
+  ta.setAttribute('spellcheck', 'false');
   ta.value = initial || '';
   const preview = el('div', 'eq-preview');
   const err = el('div', 'eq-preview pdf-error');
@@ -107,7 +152,7 @@ export function equationDialog(onInsert, initial) {
     preview.hidden = false;
     const seq = ++previewSeq;
     try {
-      const svg = await equationSvg(ta.value || ' ');
+      const svg = await equationSvg(eqPreviewSource(ta.value));
       if (seq !== previewSeq) return;
       preview.innerHTML = '';
       preview.appendChild(svg);
@@ -119,11 +164,96 @@ export function equationDialog(onInsert, initial) {
     }
   };
   ta.addEventListener('input', renderPreview);
-  dialog.appendChild(el('p', 'dialog-sub', t('equationHint')));
-  dialog.appendChild(ta);
-  dialog.appendChild(el('label', 'eq-preview-label', t('equationPreview')));
+
+  let caret = ta.value.length;
+  const remember = () => { caret = ta.selectionStart; };
+  ['keyup', 'click', 'select', 'blur', 'touchend'].forEach((ev) => ta.addEventListener(ev, remember));
+  const setCaret = (pos) => {
+    caret = Math.max(0, Math.min(ta.value.length, pos));
+    ta.focus({ preventScroll: true });
+    ta.setSelectionRange(caret, caret);
+  };
+  const insertAt = (text) => {
+    const start = ta.selectionStart != null && document.activeElement === ta ? ta.selectionStart : caret;
+    const end = ta.selectionStart != null && document.activeElement === ta ? ta.selectionEnd : caret;
+    ta.value = ta.value.slice(0, start) + text + ta.value.slice(end);
+    const slot = text.search(/\{\}|\[\]/);
+    setCaret(start + (slot >= 0 ? slot + 1 : text.length));
+    renderPreview();
+  };
+  const nextSlot = () => {
+    const v = ta.value;
+    const from = caret;
+    const m = v.slice(from).search(/\{\}|\[\]/);
+    if (m >= 0) { setCaret(from + m + 1); return; }
+    const close = v.indexOf('}', from);
+    if (close >= 0) { setCaret(close + 1); return; }
+    setCaret(v.length);
+  };
+  const backspace = () => {
+    const s = ta.selectionStart; const e = ta.selectionEnd;
+    if (s !== e) { ta.value = ta.value.slice(0, s) + ta.value.slice(e); setCaret(s); }
+    else if (caret > 0) {
+      // remove an empty {} pair as one step
+      if (ta.value.slice(caret - 1, caret + 1) === '{}') { ta.value = ta.value.slice(0, caret - 1) + ta.value.slice(caret + 1); setCaret(caret - 1); }
+      else { ta.value = ta.value.slice(0, caret - 1) + ta.value.slice(caret); setCaret(caret - 1); }
+    }
+    renderPreview();
+  };
+
+  const mkBtn = (label, cls, handler, title) => {
+    const b = el('button', cls, label);
+    b.type = 'button';
+    if (title) b.title = title;
+    b.addEventListener('mousedown', (e) => e.preventDefault());
+    b.addEventListener('click', handler);
+    return b;
+  };
+
+  const ctl = el('div', 'eq-ctl');
+  ctl.appendChild(mkBtn('◀', 'eq-key eq-ctl-key', () => setCaret(caret - 1), 'يسار'));
+  ctl.appendChild(mkBtn('▶', 'eq-key eq-ctl-key', () => setCaret(caret + 1), 'يمين'));
+  ctl.appendChild(mkBtn('الخانة التالية ⏭', 'eq-key eq-ctl-key eq-wide', nextSlot));
+  ctl.appendChild(mkBtn('⌫', 'eq-key eq-ctl-key', backspace, 'مسح'));
+  ctl.appendChild(mkBtn('مسح الكل', 'eq-key eq-ctl-key eq-wide', () => { ta.value = ''; setCaret(0); renderPreview(); }));
+  const kbBtn = mkBtn('⌨', 'eq-key eq-ctl-key', () => {
+    const on = ta.getAttribute('inputmode') === 'none';
+    ta.setAttribute('inputmode', on ? 'text' : 'none');
+    kbBtn.classList.toggle('active', on);
+    ta.blur();
+    setTimeout(() => ta.focus(), 30);
+  }, 'لوحة مفاتيح الجهاز');
+  ctl.appendChild(kbBtn);
+
+  const tabs = el('div', 'eq-tabs');
+  const pad = el('div', 'eq-pad');
+  const showTab = (tab) => {
+    tabs.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab.id));
+    pad.innerHTML = '';
+    tab.keys.forEach(([label, latex, glyph]) => {
+      const wide = tab.id === 'struct';
+      const b = mkBtn(glyph || label, 'eq-key' + (wide ? ' eq-struct' : ''), () => insertAt(latex), label);
+      if (wide && glyph) {
+        b.textContent = '';
+        b.appendChild(el('span', 'eq-glyph', glyph));
+        b.appendChild(el('span', 'eq-cap', label));
+      }
+      pad.appendChild(b);
+    });
+  };
+  EQ_TABS.forEach((tab) => {
+    const b = mkBtn(tab.label, 'eq-tab', () => showTab(tab));
+    b.dataset.tab = tab.id;
+    tabs.appendChild(b);
+  });
+
+  dialog.appendChild(el('p', 'dialog-sub', 'اضغطي على الأزرار لبناء المعادلة. الخانات الفاضية تتملي بالأرقام والرموز.'));
   dialog.appendChild(preview);
   dialog.appendChild(err);
+  dialog.appendChild(ta);
+  dialog.appendChild(ctl);
+  dialog.appendChild(tabs);
+  dialog.appendChild(pad);
   const actions = el('div', 'dialog-actions');
   const cancel = el('button', 'btn btn-ghost', t('cancel'));
   cancel.addEventListener('click', () => close());
@@ -144,8 +274,9 @@ export function equationDialog(onInsert, initial) {
   actions.appendChild(cancel);
   actions.appendChild(go);
   dialog.appendChild(actions);
+  showTab(EQ_TABS[1]);
   renderPreview();
-  ta.focus();
+  ta.focus({ preventScroll: true });
 }
 
 export function tableDialog(onInsert) {
@@ -171,7 +302,45 @@ export function tableDialog(onInsert) {
   dialog.appendChild(actions);
 }
 
-export function chartDialog(onInsert, onError) {
+export function tableDataDialog(initial, onSave) {
+  const { dialog, close } = dialogShell('تعديل الجدول');
+  dialog.classList.add('dialog-wide');
+  const data = initial.map((row) => row.slice());
+  const gridWrap = el('div', 'tbl-edit-wrap');
+  const render = () => {
+    gridWrap.innerHTML = '';
+    const grid = el('div', 'tbl-edit');
+    const cols = data[0].length;
+    grid.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(80px, 1fr))';
+    data.forEach((row, r) => row.forEach((val, c) => {
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.value = val;
+      inp.className = r === 0 ? 'tbl-cell tbl-head' : 'tbl-cell';
+      inp.addEventListener('input', () => { data[r][c] = inp.value; });
+      grid.appendChild(inp);
+    }));
+    gridWrap.appendChild(grid);
+  };
+  const tools = el('div', 'eq-ctl');
+  const mk = (label, fn) => { const b = el('button', 'eq-key eq-ctl-key eq-wide', label); b.type = 'button'; b.addEventListener('click', fn); tools.appendChild(b); };
+  mk('+ صف', () => { if (data.length < 20) { data.push(new Array(data[0].length).fill('')); render(); } });
+  mk('− صف', () => { if (data.length > 1) { data.pop(); render(); } });
+  mk('+ عمود', () => { if (data[0].length < 8) { data.forEach((r) => r.push('')); render(); } });
+  mk('− عمود', () => { if (data[0].length > 1) { data.forEach((r) => r.pop()); render(); } });
+  dialog.appendChild(tools);
+  dialog.appendChild(gridWrap);
+  const actions = el('div', 'dialog-actions');
+  const cancel = el('button', 'btn btn-ghost', t('cancel'));
+  cancel.addEventListener('click', () => close());
+  const go = el('button', 'btn btn-primary', 'حفظ');
+  go.addEventListener('click', () => { close(); onSave(data); });
+  actions.appendChild(cancel); actions.appendChild(go);
+  dialog.appendChild(actions);
+  render();
+}
+
+export function chartDialog(onInsert, onError, initial) {
   const { dialog, close } = dialogShell(t('chartTitle'));
   const typeSel = document.createElement('select');
   typeSel.id = 'chart-type';
@@ -184,6 +353,11 @@ export function chartDialog(onInsert, onError) {
   labels.type = 'text'; labels.id = 'chart-labels'; labels.placeholder = 'أ، ب، ج';
   const values = document.createElement('input');
   values.type = 'text'; values.id = 'chart-values'; values.dir = 'ltr'; values.placeholder = '10, 25, 15';
+  if (initial) {
+    typeSel.value = initial.type;
+    labels.value = initial.labels.join('، ');
+    values.value = initial.values.join(', ');
+  }
   const f0 = el('div', 'field'); f0.appendChild(el('label', null, t('chartType'))); f0.appendChild(typeSel);
   const f1 = el('div', 'field'); f1.appendChild(el('label', null, t('chartLabels'))); f1.appendChild(labels);
   const f2 = el('div', 'field'); f2.appendChild(el('label', null, t('chartValues'))); f2.appendChild(values);
@@ -193,7 +367,7 @@ export function chartDialog(onInsert, onError) {
   cancel.addEventListener('click', () => close());
   const go = el('button', 'btn btn-primary', t('insertBtn'));
   go.addEventListener('click', () => {
-    const ls = labels.value.split(',').map((x) => x.trim()).filter(Boolean);
+    const ls = labels.value.split(/[,،]/).map((x) => x.trim()).filter(Boolean);
     const vs = values.value.split(',').map((x) => Number(x.trim())).filter((x) => !Number.isNaN(x));
     if (!ls.length || ls.length !== vs.length || vs.some((v) => v <= 0) && typeSel.value === 'pie') { onError(t('chartBadData')); return; }
     if (!ls.length || ls.length !== vs.length) { onError(t('chartBadData')); return; }
