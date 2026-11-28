@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="app.css">
+<script src="gate.js"></script>
 </head>
 <body>
 
@@ -132,6 +133,7 @@
 
   <footer class="editor-pages" id="pages-bar">
     <button class="add-page-btn pdf-page-btn" id="btn-import-pdf-pages" data-i18n-title="addPdfPages" title="إضافة صفحات من PDF">PDF+</button>
+    <button class="add-page-btn pdf-page-btn" id="btn-covers" title="أغلفة جاهزة">غلاف</button>
     <button class="add-page-btn" id="btn-add-page" data-i18n-title="addPage" title="إضافة صفحة">+</button>
   </footer>
 </div>
@@ -198,6 +200,12 @@
       <button class="btn btn-primary" id="prompt-ok" data-i18n="confirm">تأكيد</button>
     </div>
   </div>
+</div>
+
+<div class="crop-bar" id="crop-bar" hidden>
+  <span class="crop-bar-hint" id="crop-bar-hint"></span>
+  <button class="btn btn-primary" id="crop-ok"></button>
+  <button class="btn btn-ghost" id="crop-cancel"></button>
 </div>
 
 <div id="toast"></div>
