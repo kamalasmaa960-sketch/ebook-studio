@@ -74,3 +74,59 @@
 وحذف المشاريع والصفحات، الرسم والنصوص والأشكال والصور والمعادلات والجداول
 والرسوم البيانية، استيراد وتصدير PDF وPNG وJPG، النسخ الاحتياطي والاستعادة،
 والعمل بدون إنترنت.
+تحديث Ebook Studio: الاشتراكات + الأغلفة + اسم المصممة
+======================================================
+
+اللي اتضاف:
+- تسجيل دخول بالإيميل والباسورد.
+- أول استخدام مجاني ١٢ ساعة بعداد ظاهر، وبعدها شاشة دفع فيها الباقات وطرق الدفع. المستخدم يختار باقة ويكتب اسمه ورقم تواصله، والطلب يوصلك في الكنترول.
+- لوحة كنترول (control.html): الطلبات (موافقة ورفض وتحديد الأيام)، المستخدمين (زيادة أيام، إيقاف، حذف)، الباقات والأسعار، طرق الدفع، أرقام التواصل (بتظهر في الصفحة الرئيسية)، الأغلفة (لينكات صور)، وتغيير الباسورد.
+- زر "غلاف" في المحرر: يختار المستخدم غلاف وبيتضاف كصفحة جديدة في أول الكتاب، وينفع أكتر من غلاف في نفس الكتاب. الغلاف صورة عادية يتحرك ويتكبر ويتعدل عليه.
+- أسفل الصفحة الرئيسية: تصميم أسماء كمال الحامدي ورقم 01040621695.
+
+مهم: ارفعي تحديث القص والمعادلات اللي اتبعت قبل كده الأول لو لسه ما رفعتيهوش.
+
+الخطوات بالترتيب (متقدميش خطوة قبل اللي قبلها):
+
+أولا: قاعدة البيانات على Cloudflare
+1. افتحي dash.cloudflare.com ثم Storage & Databases ثم D1 SQL Database ثم Create database.
+2. الاسم بالظبط: ebook-control-db ودوسي Create.
+3. افتحي القاعدة واختاري تبويب Console.
+4. الصقي الجزء 1 تحت، ودوسي Execute. استني لحد ما يخلص.
+5. امسحي الصندوق، والصقي الجزء 2، ودوسي Execute.
+6. امسحي الصندوق، والصقي الجزء 3، ودوسي Execute.
+7. من صفحة القاعدة انسخي Database ID (كود طويل بشرطات). ده مش سر، وأنا حطيته بالفعل في ملف wrangler.jsonc اللي معاك في الرسالة دي.
+
+الجزء 1:
+CREATE TABLE IF NOT EXISTS admins (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL UNIQUE, pass TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL UNIQUE, pass TEXT NOT NULL, created_at INTEGER NOT NULL, sub_end INTEGER NOT NULL DEFAULT 0, suspended INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, kind TEXT NOT NULL, ref_id INTEGER NOT NULL, expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS throttle (k TEXT PRIMARY KEY, count INTEGER NOT NULL, started INTEGER NOT NULL);
+
+الجزء 2:
+CREATE TABLE IF NOT EXISTS plans (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, days INTEGER NOT NULL, price TEXT NOT NULL DEFAULT '', active INTEGER NOT NULL DEFAULT 1, sort INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS payment_methods (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, number TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '', active INTEGER NOT NULL DEFAULT 1, sort INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS contact_numbers (id INTEGER PRIMARY KEY AUTOINCREMENT, label TEXT NOT NULL DEFAULT '', number TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, sort INTEGER NOT NULL DEFAULT 0);
+
+الجزء 3:
+CREATE TABLE IF NOT EXISTS covers (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL DEFAULT '', url TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, sort INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS requests (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, plan_id INTEGER NOT NULL, plan_name TEXT NOT NULL, days INTEGER NOT NULL, price TEXT NOT NULL DEFAULT '', method TEXT NOT NULL DEFAULT '', payer TEXT NOT NULL DEFAULT '', contact TEXT NOT NULL DEFAULT '', reference TEXT NOT NULL DEFAULT '', status TEXT NOT NULL, created_at INTEGER NOT NULL, decided_at INTEGER);
+
+ثانيا: الملفات على GitHub
+1. ماترفعيش أي ملف قبل ما تخلصي كل خطوات قاعدة البيانات (أولا)، عشان الموقع ميتقفلش. غيري أسماء الملفات اللي آخرها .txt وشيلي .txt منها: worker و gate و control و editor و sw و insert-tools و i18n و wrangler.jsonc (كلهم آخرهم .txt). الباقي (index.html و editor.html و control.html و control.css و app.css) يتحط زي ما هو.
+2. ارفعي كل الملفات (ومعاهم wrangler.jsonc) فوق القديم في المستودع الرئيسي، جنب بعض من غير فولدرات.
+3. استني دقيقتين لحد ما Cloudflare ينشر.
+
+ثالثا: أول مرة في الكنترول (مهم، اعمليها فورا)
+1. افتحي ebook-studio.kamalasmaa960.workers.dev/control.html
+2. أول مرة هيطلب منك تختاري اسم مستخدم وباسورد قوي (١٠ حروف على الأقل). اكتبيهم هنا بس، وماتبعتيهمش لأي حد.
+3. أي حد يفتح الصفحة قبلك قبل ما تحطي الباسورد يقدر يعمل الباسورد، فاعمليها أول ما تخلص النشر.
+4. من الكنترول: أضيفي الباقات (الاسم والأيام والسعر)، وطرق الدفع (فودافون كاش وغيره)، وأرقام التواصل، والأغلفة.
+5. بعد التحديث افتحي الموقع وحدّثي الصفحة مرتين عشان تظهر النسخة الجديدة.
+
+حاجات تعرفيها:
+- الأغلفة: حطي لينك مباشر لصورة (https://...). السيرفر بيحمّلها للمستخدم، فمتشتغلش لو الرابط مش صورة.
+- المستخدم محتاج إنترنت أول مرة عشان يسجل. بعد كده البرنامج بيشتغل من غير نت لحد ما مدته تخلص.
+- التحقق من الاشتراك على السيرفر، لكن البرنامج نفسه ملفات عامة، فمستخدم محترف يقدر يتخطى الشاشة من جهازه. ده ممكن في أي موقع بالشكل ده.
+- مفيش تأكيد للإيميل، فممكن حد يعمل أكتر من إيميل ويخد ١٢ ساعة تانية. الدفع بيتأكد بإيدك.
+- صور الإيصالات مش بتتخزن، العميل بيبعتها لك على واتساب.
